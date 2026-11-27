@@ -35,6 +35,7 @@ gh repo fork "$upstream" --clone=false --remote=false
 gh repo sync "$owner/open-math-agents"
 git switch main
 git fetch origin main
+git remote set-head origin main
 git merge --ff-only origin/main
 if git ls-files --error-unmatch "$destination" >/dev/null 2>&1; then
   echo "$destination is already in the synced repository." >&2
