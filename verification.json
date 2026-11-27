@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-26",
+  "scope": "Local execution of the LeftToSolve submission checker",
+  "compiler": "Lean 4.33.1",
+  "formal-conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "checker_files_sha256": {
+    "check.sh": "c68258171d808f51e7ddbab456fee34b6122a182bfb6f623dcb387547db213d0",
+    "lint.py": "2df470ecba52a506c4c944fda6f62d55eca8568def6e26b819367483dc456e31"
+  },
+  "checks": [
+    {
+      "command": "tools/check.sh statements/oeis-a047968.lean",
+      "sha256": "1ce0f5b7c9b4d32fa8986b81d81487afcb1365de7fad5fabe2e1af0d26cecab1",
+      "verdict": {
+        "file": "statements/oeis-a047968.lean",
+        "type": "statement",
+        "problem": "oeis-a047968",
+        "module": "OMAStatements.S_oeis_a047968",
+        "ok": true,
+        "kind": "statement",
+        "polarity": "proof",
+        "theorem": "OMA.S_oeis_a047968.main",
+        "imports": "Mathlib",
+        "errors": [],
+        "verdict": "accepted",
+        "reason": "the statement compiles; it now needs a human review of the translation",
+        "log": "OMASubmission_7.lean:9:8: warning: declaration uses `sorry`\n'OMA.S_oeis_a047968.main' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+      }
+    },
+    {
+      "command": "tools/check.sh proofs/oeis-a047968.lean",
+      "sha256": "793dda6c34635a25def96697ffc46ea23b25d34e9a045484227ce6c57d513a40",
+      "verdict": {
+        "file": "proofs/oeis-a047968.lean",
+        "type": "proof",
+        "problem": "oeis-a047968",
+        "ok": true,
+        "kind": "open",
+        "polarity": "proof",
+        "theorem": "OMA.solution",
+        "imports": "OMAStatements.S_oeis_a047968",
+        "errors": [],
+        "decl": "OMA.S_oeis_a047968.main",
+        "verdict": "accepted",
+        "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+        "log": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      }
+    }
+  ],
+  "checker_revision": "a6ad0bbf30048d1c61138f6321a524b8a25b8e38"
+}

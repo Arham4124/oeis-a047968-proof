@@ -1,0 +1,7 @@
+name = "partition-monotonicity"
+version = "1.0.0"
+defaultTargets = ["A047968"]
+
+[[lean_lib]]
+name = "A047968"
+roots = ["Partitions", "Encoding", "Counting"]

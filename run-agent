@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project=$(cd -- "$(dirname -- "$0")" && pwd)
+task="${*:-Audit the existing A047968 proof and its current publication status. Read AGENTS.md first.}"
+exec codex --search exec --cd "$project" --sandbox workspace-write --skip-git-repo-check "$task"

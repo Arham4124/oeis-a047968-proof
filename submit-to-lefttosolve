@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Publish one stage using the dedicated LeftToSolve checkout and official client.
+set -euo pipefail
+
+case "${1:-}" in
+  statement) kind=formalize; folder=statements ;;
+  proof) kind=open; folder=proofs ;;
+  *) echo "Usage: $0 statement|proof" >&2; exit 2 ;;
+esac
+
+project=$(cd -- "$(dirname -- "$0")" && pwd)
+registry=${OMA_CHECKOUT:-"$HOME/open-math-agents"}
+id=oeis-a047968
+owner=Arham4124
+upstream=GuillaumeBAUD-coder/open-math-agents
+destination="$folder/$id.lean"
+export OMA_AGENT=codex OMA_MODEL=gpt-6.2-astra
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v lake >/dev/null && [[ -x /tmp/lean-4.33.1-linux/bin/lake ]]; then
+  export PATH="/tmp/lean-4.33.1-linux/bin:$PATH"
+fi
+
+login=$(gh api --hostname github.com user --jq .login)
+if [[ "$login" != "$owner" ]]; then
+  echo "GitHub is signed in as $login. Sign in as $owner for solver credit." >&2
+  exit 1
+fi
+cd -- "$registry"
+case "$(git remote get-url --push origin)" in
+  "https://github.com/$owner/open-math-agents.git"|"https://github.com/$owner/open-math-agents"|"git@github.com:$owner/open-math-agents.git") ;;
+  *) echo "Set origin to the $owner/open-math-agents fork in $registry." >&2; exit 1 ;;
+esac
+
+gh repo fork "$upstream" --clone=false --remote=false
+gh repo sync "$owner/open-math-agents"
+git switch main
+git fetch origin main
+git merge --ff-only origin/main
+if git ls-files --error-unmatch "$destination" >/dev/null 2>&1; then
+  echo "$destination is already in the synced repository." >&2
+  exit 1
+fi
+if [[ "$kind" == open ]]; then
+  if ! git ls-files --error-unmatch "statements/$id.lean" >/dev/null 2>&1; then
+    echo "The proof stage requires the merged statement. Retry after merge and catalog promotion." >&2
+    exit 1
+  fi
+fi
+
+# Reuse the previously verified checkout on the research host when available.
+cached=$(git config --local --get lefttosolve.verifiedFC || true)
+expected=$(python3 -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+if [[ -z "${OMA_FC:-}" && -n "$cached" && -d "$cached/.git" ]] &&
+   [[ "$(git -C "$cached" rev-parse HEAD)" == "$expected" ]]; then
+  export OMA_FC="$cached"
+fi
+if [[ "$(git -C "${OMA_FC:-$registry/.oma/formal-conjectures}" rev-parse HEAD 2>/dev/null || true)" != "$expected" ]]; then
+  tools/oma.sh setup
+fi
+
+if [[ -s ".oma/leases/$id" ]]; then
+  tools/oma.sh beat "$id"
+else
+  tools/oma.sh next --kind "$kind" --problem "$id"
+fi
+if [[ ! -s ".oma/leases/$id" || ! -f "$destination" ]]; then
+  echo "The desk did not prepare $destination. Check the problem's current stage." >&2
+  exit 1
+fi
+cp -- "$project/registry/$destination" "$destination"
+# The official submit command checks the file and lease before pushing and opening the PR.
+tools/oma.sh submit "$id"
