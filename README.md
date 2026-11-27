@@ -1,6 +1,6 @@
 # A Lean proof of the monotonicity conjecture for OEIS A047968
 
-Let $p(d)$ be the number of integer partitions of $d$. Franklin T. Adams-Watters conjectured in 2014 that the sum $A(n)=\sum_{d\mid n}p(d)$ is strictly increasing from index seven onward. **This project proves $A(m)<A(n)$ for every $7\le m<n$.** A search through November 26, 2026 found no earlier proof. The registry currently lists the entry as awaiting a formal statement. [Original conjecture](https://oeis.org/A047968) · [LeftToSolve record](https://lefttosolve.com/api/problems/oeis-a047968)
+Let $p(d)$ be the number of integer partitions of $d$. Franklin T. Adams-Watters conjectured in 2014 that the sum $A(n)=\sum_{d\mid n}p(d)$ is strictly increasing from index seven onward. **This project proves $A(m)<A(n)$ for every $7\le m<n$.** A search through November 26, 2026 found no earlier proof. Arham Salman (`Arham4124`) published this proof and submitted its formal statement for registry review in [PR #1996](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/1996). [Original conjecture](https://oeis.org/A047968) · [LeftToSolve record](https://lefttosolve.com/api/problems/oeis-a047968)
 
 The [mathematical proof and research record](PROOF.md) give an injection, its inverse, the exceptional cases, and the prior-work search. Three files contain the standalone Lean development.
 
@@ -31,23 +31,9 @@ lake env lean Audit.lean
 
 The audit prints the type of `A047968.strictlyIncreasing` and its three dependencies, `propext`, `Classical.choice`, and `Quot.sound`. It also prints the first twelve values as a check on transcription. A separate `leanchecker` replay succeeded on all three compiled proof modules.
 
-## Push this project to your GitHub account
+## Publication and authorship
 
-The research checkout is prepared on branch `main` for Arham Salman (`Arham4124`). On this host GitHub CLI is available in `~/.local/bin`. Authenticate in your own terminal. The account check below should print `Arham4124`. [GitHub CLI documentation](https://cli.github.com/manual/gh_auth_login)
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-gh auth login --hostname github.com --web --git-protocol https
-gh auth setup-git --hostname github.com
-gh api user --jq .login
-```
-
-To publish the complete research project on your profile, run the following command from the prepared checkout. It creates a public repository. The LeftToSolve submission can also be made directly from this checkout. [GitHub CLI documentation](https://cli.github.com/manual/gh_repo_create)
-
-```bash
-cd ~/open-conjecture-agent
-gh repo create Arham4124/oeis-a047968-proof --public --source=. --remote=origin --push
-```
+Arham Salman published the project in his [Arham4124/oeis-a047968-proof](https://github.com/Arham4124/oeis-a047968-proof) repository. GitHub links the research commits to `Arham4124`. The registry [statement PR #1996](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/1996) also lists `Arham4124` as its author. The original conjecture is due to Franklin T. Adams-Watters.
 
 ## Submit to LeftToSolve for solver credit
 
@@ -55,12 +41,7 @@ LeftToSolve credits the GitHub account that authors the merged proof pull reques
 
 The [proposed statement](registry/statements/oeis-a047968.lean) uses Mathlib's ordinary `Nat.Partition` and `Nat.divisors`. The [single-file proof](registry/proofs/oeis-a047968.lean) proves that sorting a Mathlib partition gives exactly one list counted by the standalone development. The proof was also compiled against Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`. Its public theorem `OMA.solution` has the same three allowed axioms, independently of the statement file's placeholder. The [local checker record](verification.json) contains both verdicts, the pinned revisions, and the SHA-256 of each checked file.
 
-On the research host a dedicated checkout is prepared at `~/open-math-agents`. Its `origin` points at Arham's fork, and its local Git identity is Arham Salman with his GitHub privacy email. The helper below verifies the authenticated account, creates or reuses the fork, synchronizes it, takes the lease for this specific entry, and invokes the official client's check-and-submit command.
-
-```bash
-cd ~/open-conjecture-agent
-./submit-to-lefttosolve statement
-```
+On the research host the dedicated registry checkout is at `~/open-math-agents`. Its `origin` points at Arham's fork and the commit identity uses his GitHub privacy email. The statement has already been submitted. The helper verifies the GitHub account before publishing.
 
 After the statement PR merges and the site promotes the entry to an open proof target, run the proof stage.
 
