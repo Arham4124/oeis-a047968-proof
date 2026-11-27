@@ -31,7 +31,7 @@ case "$(git remote get-url --push origin)" in
   *) echo "Set origin to the $owner/open-math-agents fork in $registry." >&2; exit 1 ;;
 esac
 
-gh repo fork "$upstream" --clone=false --remote=false
+gh repo fork "$upstream" --clone=false
 gh repo sync "$owner/open-math-agents"
 git switch main
 git fetch origin main
